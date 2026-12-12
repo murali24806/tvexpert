@@ -284,6 +284,30 @@ export type TVServiceShelfProps = {
 
 const SPRING = { type: "spring" as const, bounce: 0, duration: 0.55 };
 
+function useMediaQuery(query: string, defaultMatches = true) {
+  const [matches, setMatches] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia(query).matches : defaultMatches,
+  );
+
+  useEffect(() => {
+    const mql = window.matchMedia(query);
+    const onChange = () => setMatches(mql.matches);
+    onChange();
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, [query]);
+
+  return matches;
+}
+
+function chunkItems<T>(items: T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    chunks.push(items.slice(i, i + size));
+  }
+  return chunks;
+}
+
 export function TVServiceShelf({
   services = TV_SERVICES,
   waLink,
@@ -291,7 +315,9 @@ export function TVServiceShelf({
   children,
 }: TVServiceShelfProps) {
   const [openId, setOpenId] = useState<string | null>(null);
-  const rows = [services.slice(0, 4), services.slice(4, 8), services.slice(8, 12)];
+  const isTabletUp = useMediaQuery("(min-width: 640px)", true);
+  const perRow = isTabletUp ? 4 : 2;
+  const rows = chunkItems(services, perRow);
   const open = services.find((s) => s.id === openId) ?? null;
 
   useEffect(() => {
@@ -306,14 +332,18 @@ export function TVServiceShelf({
   return (
     <div className={cn("relative w-full bg-white text-[#142b2b]", className)}>
       <LayoutGroup>
-        <div className="mx-auto w-full max-w-[1160px] pt-8">
+        <div className="mx-auto w-full max-w-[1160px] pt-4 sm:pt-8">
           {rows.map((row, r) => (
             <div
-              key={r}
-              aria-label={["Display & Picture", "Core Electronics & Power", "Smart TV & Setup"][r]}
-              className="relative mb-12 last:mb-0"
+              key={`${perRow}-${r}`}
+              aria-label={
+                isTabletUp
+                  ? ["Display & Picture", "Core Electronics & Power", "Smart TV & Setup"][r] ?? `Services row ${r + 1}`
+                  : `Services shelf ${r + 1}`
+              }
+              className="relative mb-10 last:mb-0 sm:mb-12"
             >
-              <div className="relative z-10 grid grid-cols-4 items-end gap-2 px-1 sm:gap-8 sm:px-8">
+              <div className="relative z-10 grid grid-cols-2 items-end gap-4 px-2 sm:grid-cols-4 sm:gap-5 sm:px-4 md:gap-8 md:px-8">
                 {row.map((s) => (
                   <div key={s.id} className="flex flex-col items-center">
                     {openId === s.id ? (
@@ -346,21 +376,23 @@ export function TVServiceShelf({
                 <div className="absolute inset-x-[2%] top-[16px] h-[34px] bg-[radial-gradient(50%_100%_at_50%_0%,rgba(0,0,0,0.14),transparent)]" />
               </div>
 
-              <div className="mt-5 grid grid-cols-4 gap-2 px-1 sm:gap-8 sm:px-8">
+              <div className="mt-5 grid grid-cols-2 items-stretch gap-4 px-2 sm:grid-cols-4 sm:gap-5 sm:px-4 md:gap-8 md:px-8">
                 {row.map((s) => (
-                  <div key={s.id} className="flex flex-col items-center text-center">
-                    <div className="font-display text-[11px] font-bold leading-tight text-[#142b2b] sm:text-[14px]">
+                  <div key={s.id} className="flex h-full flex-col items-center text-center">
+                    <div className="font-display text-[13px] font-bold leading-tight text-[#142b2b] sm:text-[14px]">
                       {s.short}
                     </div>
-                    <div className="mt-0.5 text-[10px] text-[#647271] sm:text-[12px]">{s.sub}</div>
-                    <button
-                      type="button"
-                      onClick={() => setOpenId(s.id)}
-                      aria-label={`View details for ${s.name}`}
-                      className="mt-2 inline-flex cursor-pointer items-center justify-center rounded-full border border-[#d8ddd5] bg-[#f8faf8] px-2.5 py-1 text-[10px] font-semibold text-[#142b2b] transition hover:border-[#123332] hover:bg-[#123332] hover:text-white focus-visible:outline-2 focus-visible:outline-[#102b2b] sm:px-3.5 sm:py-1.5 sm:text-[12px]"
-                    >
-                      View details
-                    </button>
+                    <div className="mt-0.5 text-[11px] text-[#647271] sm:text-[12px]">{s.sub}</div>
+                    <div className="mt-auto pt-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setOpenId(s.id)}
+                        aria-label={`View details for ${s.name}`}
+                        className="inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-[#d8ddd5] bg-[#f8faf8] px-3.5 py-1.5 text-[11px] font-semibold text-[#142b2b] transition hover:border-[#123332] hover:bg-[#123332] hover:text-white focus-visible:outline-2 focus-visible:outline-[#102b2b] sm:text-[12px]"
+                      >
+                        View details
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -469,7 +501,7 @@ function ServiceDetailModal({
           <motion.div
             layoutId={`tv-service-${s.id}`}
             transition={SPRING}
-            className="relative z-10 aspect-[3/4] h-[38vh] cursor-grab touch-none select-none active:cursor-grabbing md:h-[56vh]"
+            className="relative z-10 aspect-[3/4] h-[36vh] max-w-[75vw] cursor-grab touch-none select-none active:cursor-grabbing sm:h-[42vh] sm:max-w-none md:h-[56vh]"
             onPointerDown={onDown}
             onPointerMove={onMove}
             onPointerUp={onUp}
@@ -564,7 +596,7 @@ function ServiceDetailModal({
               href={waLink(`${s.name} (${selectedOption})`)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#123332] px-6 text-[15px] font-bold text-white transition-[background-color,transform] duration-100 hover:bg-[#1c4c49] active:scale-[0.98]"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#123332] px-6 text-[15px] font-bold text-white transition-[background-color,transform] duration-100 hover:bg-[#1c4c49] active:scale-[0.98] sm:flex-1"
             >
               <MessageCircle className="size-4" />
               Book on WhatsApp
@@ -572,7 +604,7 @@ function ServiceDetailModal({
             <a
               href="#book"
               onClick={onClose}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#c9d1c4] bg-white px-6 text-[15px] font-bold text-[#142b2b] transition hover:border-[#123332]"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-[#c9d1c4] bg-white px-6 text-[15px] font-bold text-[#142b2b] transition hover:border-[#123332]"
             >
               Request visit
               <ArrowRight className="size-4" />

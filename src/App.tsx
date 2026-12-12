@@ -423,14 +423,14 @@ function App() {
             <div className="relative mx-auto grid max-w-[1320px] gap-14 lg:grid-cols-[.8fr_1.2fr] lg:gap-24">
               <motion.div {...fadeUp()}>
                 <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#611d13]">Book home service</p>
-                <h2 className="mt-5 font-display text-5xl font-extrabold leading-[1.03] tracking-[-0.06em] sm:text-6xl">TV not working?<br />Don’t replace it yet.</h2>
+                <h2 className="mt-5 font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.055em] sm:text-5xl lg:text-6xl">TV not working?<br />Don’t replace it yet.</h2>
                 <p className="mt-6 max-w-md text-lg leading-8 text-white/75">Share a few details and continue on WhatsApp. Our experts will help assess your service needs.</p>
                 <div className="mt-10 flex flex-col gap-4 text-sm font-bold">
                   <a href={`tel:${phone}`} className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-white/15"><Icon name="call" className="size-4" /></span>{displayPhone}</a>
                   <a href={whatsappUrl} className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-white/15"><Icon name="whatsapp" className="size-4" /></span>Chat on WhatsApp</a>
                 </div>
               </motion.div>
-              <motion.form {...fadeUp(0.1)} onSubmit={submitForm} className="relative rounded-[2rem] border border-white/60 bg-[#fffdf8] p-6 text-[#142b2b] shadow-[0_30px_80px_rgba(91,24,15,.28)] sm:p-9">
+              <motion.form {...fadeUp(0.1)} onSubmit={submitForm} className="relative min-w-0 rounded-[2rem] border border-white/60 bg-[#fffdf8] p-6 text-[#142b2b] shadow-[0_30px_80px_rgba(91,24,15,.28)] sm:p-9">
                 <div className="mb-7 flex items-center justify-between border-b border-[#e6e8e1] pb-5">
                   <div><p className="font-display text-lg font-extrabold">Tell us about your TV</p><p className="mt-1 text-xs text-[#7a8683]">Usually takes less than a minute</p></div>
                   <span className="grid size-11 place-items-center rounded-2xl bg-[#e9f2b9] text-[#2c4a36]"><Icon name="tools" className="size-5" /></span>

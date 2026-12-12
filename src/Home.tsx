@@ -240,7 +240,7 @@ export default function Home({ phone, waLink }: Props) {
   return (
     <div id="top" className="bg-white text-[#0f0f0f]">
       <header className={`sticky top-0 z-30 text-white transition-colors duration-700 md:border-b md:border-[#eee] md:bg-white md:text-[#0f0f0f] ${slides[i].headerBg}`}>
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-6 gap-y-3 px-4 pb-3.5 pt-3 md:flex-nowrap md:py-4">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-3 gap-y-3 px-4 pb-3.5 pt-3 sm:gap-x-6 md:flex-nowrap md:py-4">
           <a href="#top" className="hidden items-center gap-2 md:flex">
             <span className="grid size-9 place-items-center rounded-lg bg-[#0f0f0f] text-xs font-extrabold text-white">TV</span>
             <span className="text-lg font-semibold leading-[1.05]">TV<br />Experts</span>
@@ -249,9 +249,9 @@ export default function Home({ phone, waLink }: Props) {
             <p className="font-display text-sm font-bold leading-tight md:text-base">L.B.Nagar, Hyderabad</p>
           </div>
           <div className="order-last w-full md:order-none md:mx-auto md:max-w-xl">{search}</div>
-          <div className="flex shrink-0 items-center gap-2.5">
-            <a href={`tel:${phone}`} aria-label="Call TV Experts" className="grid size-10 place-items-center rounded-full bg-white text-[#0f0f0f] transition hover:bg-[#f5f5f5] md:border md:border-[#e3e3e3]">{I.call('size-5')}</a>
-            <a href="#book" className="inline-flex h-10 items-center rounded-full bg-[#ff5c3e] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#e54e34] md:px-5 md:text-sm">Book Now</a>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+            <a href={`tel:${phone}`} aria-label="Call TV Experts" className="grid size-9 place-items-center rounded-full bg-white text-[#0f0f0f] transition hover:bg-[#f5f5f5] sm:size-10 md:border md:border-[#e3e3e3]">{I.call('size-4 sm:size-5')}</a>
+            <a href="#book" className="inline-flex h-9 items-center rounded-full bg-[#ff5c3e] px-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#e54e34] sm:h-10 sm:px-4 md:px-5 md:text-sm">Book Now</a>
           </div>
         </div>
       </header>
