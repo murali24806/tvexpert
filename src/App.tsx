@@ -1,17 +1,24 @@
-import { FormEvent, useState } from 'react'
-import { Cpu, Home as HomeIcon, SearchCheck, ShieldCheck, Sparkles, Tv, Wrench } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { CalendarCheck, Cpu, Home as HomeIcon, Mail, MapPin, MessageCircle, Phone, SearchCheck, ShieldCheck, Sparkles, Tv, Wrench } from 'lucide-react'
 import { MotionConfig, motion } from 'motion/react'
 import heroImage from './assets/tv-technician.png'
 import slideBrands from './assets/slide-brands.jpg'
 import slideDoorstep from './assets/slide-doorstep.jpg'
 import slideRepair from './assets/slide-repair.jpg'
+import tvExpertsLogo from './assets/tv-experts-logo.png'
 import Home from './Home'
+import { BookingForm } from '@/components/ui/booking-form'
 import { BrandScroller, BrandScrollerReverse } from '@/components/ui/brand-scroller'
+import { Footer } from '@/components/ui/footer-1'
 import { ServiceProcessTracker } from '@/components/ui/service-process-tracker'
 import { TVServiceShelf } from '@/components/ui/tv-service-shelf'
 
-const phone = '+918809512270'
-const displayPhone = '+91 88095 12270'
+const phone = '+918309312270'
+const displayPhone = '+91 83093 12270'
+const email = 'tvexperts.hyd@gmail.com'
+const address = '13-49, Plot No 8, Road No - 13, Vowels Reading Room, Alkapuri, L.B. Nagar'
+const mapUrl = 'https://maps.app.goo.gl/ufih1uDYygbVwmCq7?g_st=awb'
+const mapEmbedUrl = 'https://maps.google.com/maps?q=Vowels+Reading+Room,+Alkapuri,+L.B.+Nagar,+Hyderabad,+Telangana&t=&z=16&ie=UTF8&iwloc=&output=embed'
 const whatsappMessage =
   'Hello TV Experts, I need TV repair/service. My TV brand is ______ and the problem is ______. Please help me with the service.'
 const whatsappUrl = `https://wa.me/${phone.replace('+', '')}?text=${encodeURIComponent(whatsappMessage)}`
@@ -115,48 +122,153 @@ const reasons = [
   },
 ] as const
 
+const serviceLocations = [
+  'Kukatpally',
+  'KPHB',
+  'Miyapur',
+  'Chandanagar',
+  'Lingampally',
+  'Ameerpet',
+  'Panjagutta',
+  'Begumpet',
+  'SR Nagar',
+  'Sanath Nagar',
+  'Madhapur',
+  'Kondapur',
+  'Gachibowli',
+  'Film Nagar',
+  'Manikonda',
+  'Jubilee Hills',
+  'Banjara Hills',
+  'Secunderabad',
+  'Tarnaka',
+  'Uppal',
+  'Nagole',
+  'L.B. Nagar',
+  'Dilsukhnagar',
+  'Kothapet',
+  'Vanasthalipuram',
+] as const
+
 const waLink = (service?: string) =>
   service
     ? `https://wa.me/${phone.replace('+', '')}?text=${encodeURIComponent(`Hello TV Experts, I need help with: ${service}. My TV brand is ______.`)}`
     : whatsappUrl
 
 const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.15 },
-  transition: { duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] as const },
+  initial: { opacity: 0, y: 28, scale: 0.985 },
+  whileInView: { opacity: 1, y: 0, scale: 1 },
+  viewport: { once: true, amount: 0.1 },
+  transition: { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] as const },
 })
 
-function App() {
-  const [submitted, setSubmitted] = useState(false)
+function smoothScrollToId(id: string, duration = 1050) {
+  const target = document.getElementById(id)
+  if (!target) return
 
-  function submitForm(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const text = [
-      'Hello TV Experts, I need TV repair/service.',
-      '',
-      `Name: ${data.get('name')}`,
-      `Phone: ${data.get('phone')}`,
-      `TV brand: ${data.get('brand')}`,
-      `TV model: ${data.get('model') || 'Not provided'}`,
-      `Problem: ${data.get('problem')}`,
-      `Location: ${data.get('location')}`,
-    ].join('\n')
-    setSubmitted(true)
-    window.open(`https://wa.me/${phone.replace('+', '')}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    target.scrollIntoView({ behavior: 'auto', block: 'start' })
+    return
+  }
+
+  const headerOffset = id === 'top' ? 0 : 72
+  const startY = window.scrollY
+  const targetY = id === 'top' ? 0 : Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerOffset)
+  const distance = targetY - startY
+  const startTime = performance.now()
+  const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+
+  const step = (now: number) => {
+    const progress = Math.min(1, (now - startTime) / duration)
+    window.scrollTo({ top: startY + distance * easeInOutCubic(progress), behavior: 'instant' as ScrollBehavior })
+    if (progress < 1) {
+      requestAnimationFrame(step)
+    }
+  }
+  requestAnimationFrame(step)
+}
+
+function App() {
+  const [highlightedService, setHighlightedService] = useState<string | null>(null)
+  const [activeNav, setActiveNav] = useState<'Home' | 'Services' | 'Book'>('Home')
+
+  useEffect(() => {
+    const onScroll = () => {
+      const bookEl = document.getElementById('book')
+      const servicesEl = document.getElementById('services')
+      const scrollPos = window.scrollY + 220
+      if (bookEl && scrollPos >= bookEl.offsetTop) {
+        setActiveNav('Book')
+      } else if (servicesEl && scrollPos >= servicesEl.offsetTop) {
+        setActiveNav('Services')
+      } else {
+        setActiveNav('Home')
+      }
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    const onAnchorClick = (e: MouseEvent) => {
+      const anchor = (e.target as HTMLElement | null)?.closest('a[href^="#"]') as HTMLAnchorElement | null
+      if (!anchor || e.defaultPrevented) return
+      const hash = anchor.getAttribute('href')
+      if (!hash || hash === '#') return
+      const targetId = hash.slice(1)
+      if (!document.getElementById(targetId)) return
+      e.preventDefault()
+      smoothScrollToId(targetId, 1050)
+    }
+    document.addEventListener('click', onAnchorClick)
+    return () => document.removeEventListener('click', onAnchorClick)
+  }, [])
+
+  function handleSelectService(serviceId?: string) {
+    setHighlightedService(serviceId ?? null)
+    smoothScrollToId('services', 1350)
   }
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#f5f3ed] text-[#142b2b]">
-        <Home phone={phone} waLink={waLink} />
+        <Home phone={phone} waLink={waLink} onSelectService={handleSelectService} activeNav={activeNav} />
+
+        <div
+          aria-label="Hyderabad service locations"
+          className="group relative w-full overflow-hidden border-y border-[#1b4644] bg-[#123332] py-3.5 text-white"
+        >
+          <div
+            className="ticker-track flex w-max items-center whitespace-nowrap group-hover:[animation-play-state:paused]"
+            style={{ animationDuration: '44s' }}
+          >
+            {[0, 1].map((copyIdx) => (
+              <div key={copyIdx} className="flex shrink-0 items-center" aria-hidden={copyIdx === 1}>
+                {serviceLocations.map((location) => (
+                  <span key={`${copyIdx}-${location}`} className="inline-flex items-center">
+                    <a
+                      href={waLink(`Doorstep TV repair in ${location}`)}
+                      target="_blank"
+                      rel="noreferrer"
+                      tabIndex={copyIdx === 1 ? -1 : undefined}
+                      className="px-4 font-display text-sm font-bold tracking-wide text-white/90 transition hover:text-[#d5ed6e] sm:px-5 sm:text-[15px]"
+                    >
+                      {location}
+                    </a>
+                    <span className="text-xs text-[#ff5c3e]" aria-hidden="true">•</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
 
         <main>
-          <section id="services" className="relative overflow-hidden bg-white px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
+          <section id="services" className="relative overflow-hidden bg-white px-5 py-12 sm:px-8 lg:px-10 lg:py-16">
             <div className="pointer-events-none absolute -right-44 top-24 size-[34rem] rounded-full border border-[#eceeed]" />
             <div className="pointer-events-none absolute -right-24 top-44 size-[22rem] rounded-full border border-[#eceeed]" />
-            <div className="mx-auto max-w-[1320px]">
+            <div className="w-full">
               <motion.div {...fadeUp()} className="grid gap-8 lg:grid-cols-[1fr_1.25fr] lg:items-end">
                 <div>
                   <p className="eyebrow">What we repair</p>
@@ -167,7 +279,7 @@ function App() {
                 </p>
               </motion.div>
               <motion.div {...fadeUp(0.08)} className="mt-10">
-                <TVServiceShelf waLink={waLink} />
+                <TVServiceShelf phone={phone} waLink={waLink} highlightedId={highlightedService} />
               </motion.div>
               <motion.div
                 {...fadeUp(0.12)}
@@ -184,8 +296,8 @@ function App() {
             </div>
           </section>
 
-          <section id="brands" className="relative overflow-hidden border-t border-[#eee] bg-white px-5 py-12 sm:px-8 lg:px-12 lg:py-16">
-            <div className="mx-auto max-w-[1320px]">
+          <section id="brands" className="relative overflow-hidden border-t border-[#eee] bg-white px-5 py-12 sm:px-8 lg:px-10 lg:py-16">
+            <div className="w-full">
               <motion.div {...fadeUp()} className="grid gap-6 lg:grid-cols-[1.1fr_.9fr] lg:items-end">
                 <div>
                   <p className="eyebrow">All TV Brands</p>
@@ -235,8 +347,8 @@ function App() {
             </div>
           </section>
 
-          <section id="why-us" className="relative overflow-hidden border-t border-[#eee] bg-white px-5 py-12 text-[#142b2b] sm:px-8 lg:px-12 lg:py-16">
-            <div className="relative mx-auto max-w-[1320px]">
+          <section id="why-us" className="relative overflow-hidden border-t border-[#eee] bg-white px-5 py-12 text-[#142b2b] sm:px-8 lg:px-10 lg:py-16">
+            <div className="relative w-full">
               <motion.div {...fadeUp()}>
                 <p className="eyebrow mb-2">Why TV Experts</p>
                 <h2 className="font-display text-3xl font-extrabold leading-tight tracking-[-0.04em] text-[#142b2b] sm:text-4xl">
@@ -284,21 +396,21 @@ function App() {
             </div>
           </section>
 
-        <section id="process" className="border-t border-[#eee] bg-white px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
-          <div className="mx-auto max-w-[1320px]">
-            <div className="text-center">
-              <p className="eyebrow">Simple service process</p>
-              <h2 className="section-title">From faulty to fixed.</h2>
-              <p className="mx-auto mt-4 max-w-xl leading-7 text-[#647271]">No confusing jargon or surprise work. You approve the recommended service before we begin.</p>
+          <section id="process" className="border-t border-[#eee] bg-white px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
+            <div className="w-full">
+              <motion.div {...fadeUp()} className="text-center">
+                <p className="eyebrow">Simple service process</p>
+                <h2 className="section-title">From faulty to fixed.</h2>
+                <p className="mx-auto mt-4 max-w-xl leading-7 text-[#647271]">No confusing jargon or surprise work. You approve the recommended service before we begin.</p>
+              </motion.div>
+              <motion.div {...fadeUp(0.1)} className="mt-10">
+                <ServiceProcessTracker />
+              </motion.div>
             </div>
-            <div className="mt-10">
-              <ServiceProcessTracker />
-            </div>
-          </div>
-        </section>
+          </section>
 
-          <section id="about" className="border-t border-[#eee] bg-white px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
-            <div className="mx-auto grid max-w-[1320px] items-center gap-10 lg:grid-cols-[.98fr_1.02fr] lg:gap-12">
+          <section id="about" className="border-t border-[#eee] bg-white px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
+            <div className="grid w-full items-center gap-10 lg:grid-cols-[.98fr_1.02fr] lg:gap-12">
               {/* Clean About Content Card */}
               <motion.div
                 {...fadeUp(0.08)}
@@ -417,53 +529,130 @@ function App() {
             </div>
           </section>
 
-          <section id="book" className="relative overflow-hidden bg-[#ff5c3e] px-5 py-14 text-white sm:px-8 lg:px-12 lg:py-20">
+          <section id="book" className="relative overflow-hidden bg-[#ff5c3e] px-4 py-12 text-white sm:px-8 sm:py-14 lg:px-10 lg:py-20">
             <div className="pointer-events-none absolute -left-32 -top-48 size-[34rem] rounded-full border-[70px] border-white/[.05]" />
             <div className="pointer-events-none absolute -bottom-52 left-[30%] size-[30rem] rounded-full bg-[#c33724]/20 blur-[90px]" />
-            <div className="relative mx-auto grid max-w-[1320px] gap-14 lg:grid-cols-[.8fr_1.2fr] lg:gap-24">
-              <motion.div {...fadeUp()}>
+            <div className="relative grid w-full gap-10 lg:grid-cols-[.9fr_1.1fr] lg:gap-12 xl:gap-20">
+              <motion.div {...fadeUp()} className="min-w-0">
                 <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#611d13]">Book home service</p>
-                <h2 className="mt-5 font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.055em] sm:text-5xl lg:text-6xl">TV not working?<br />Don’t replace it yet.</h2>
-                <p className="mt-6 max-w-md text-lg leading-8 text-white/75">Share a few details and continue on WhatsApp. Our experts will help assess your service needs.</p>
-                <div className="mt-10 flex flex-col gap-4 text-sm font-bold">
-                  <a href={`tel:${phone}`} className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-white/15"><Icon name="call" className="size-4" /></span>{displayPhone}</a>
-                  <a href={whatsappUrl} className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-white/15"><Icon name="whatsapp" className="size-4" /></span>Chat on WhatsApp</a>
+                <h2 className="mt-4 font-display text-3xl font-extrabold leading-[1.04] tracking-[-0.05em] sm:mt-5 sm:text-5xl lg:text-5xl xl:text-6xl">TV not working?<br />Don’t replace it yet.</h2>
+                <p className="mt-5 max-w-md text-base leading-7 text-white/80 sm:mt-6 sm:text-lg sm:leading-8">Share a few details and continue on WhatsApp. Our experts will help assess your service needs.</p>
+                <div className="mt-8 flex flex-col gap-3.5 text-sm font-bold sm:mt-10 sm:gap-4">
+                  <a href={`tel:${phone}`} className="flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15"><Icon name="call" className="size-4" /></span><span>{displayPhone}</span></a>
+                  <a href={whatsappUrl} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15"><Icon name="whatsapp" className="size-4" /></span><span className="break-words">Chat on WhatsApp ({displayPhone})</span></a>
+                  <a href={`mailto:${email}`} className="flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15"><Mail className="size-4" aria-hidden="true" /></span><span className="break-all sm:break-normal">{email}</span></a>
+                </div>
+                <div className="mt-7 w-full max-w-md overflow-hidden rounded-2xl border border-white/30 bg-[#fffdf8] text-[#142b2b] shadow-[0_20px_50px_rgba(91,24,15,0.22)]">
+                  <iframe
+                    src={mapEmbedUrl}
+                    title="TV Experts L.B. Nagar location map"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="h-44 w-full border-0 sm:h-48"
+                  />
+                  <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex items-start gap-2.5">
+                      <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-[#fff0ec] text-[#ff5c3e]">
+                        <MapPin className="size-4" aria-hidden="true" />
+                      </span>
+                      <p className="text-xs font-semibold leading-5 text-[#2b4241]">
+                        {address}
+                      </p>
+                    </div>
+                    <a
+                      href={mapUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#123332] px-3 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-[#ff5c3e]"
+                    >
+                      Open Map <Icon name="arrow" className="size-3" />
+                    </a>
+                  </div>
                 </div>
               </motion.div>
-              <motion.form {...fadeUp(0.1)} onSubmit={submitForm} className="relative min-w-0 rounded-[2rem] border border-white/60 bg-[#fffdf8] p-6 text-[#142b2b] shadow-[0_30px_80px_rgba(91,24,15,.28)] sm:p-9">
-                <div className="mb-7 flex items-center justify-between border-b border-[#e6e8e1] pb-5">
-                  <div><p className="font-display text-lg font-extrabold">Tell us about your TV</p><p className="mt-1 text-xs text-[#7a8683]">Usually takes less than a minute</p></div>
-                  <span className="grid size-11 place-items-center rounded-2xl bg-[#e9f2b9] text-[#2c4a36]"><Icon name="tools" className="size-5" /></span>
-                </div>
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <label className="field-label">Your name<input required name="name" className="field" placeholder="Full name" /></label>
-                  <label className="field-label">Phone number<input required name="phone" type="tel" className="field" placeholder="+91" /></label>
-                  <label className="field-label">TV brand<input required name="brand" className="field" placeholder="e.g. Samsung" /></label>
-                  <label className="field-label">TV model <span className="font-normal text-[#89918e]">(optional)</span><input name="model" className="field" placeholder="Model number" /></label>
-                  <label className="field-label sm:col-span-2">Problem / issue<textarea required name="problem" className="field min-h-28 resize-none" placeholder="Tell us what is happening with your TV" /></label>
-                  <label className="field-label sm:col-span-2">Your location<input required name="location" className="field" placeholder="Area, city or pin code" /></label>
-                </div>
-                <button className="mt-6 flex w-full items-center justify-center gap-3 rounded-full bg-[#123332] px-6 py-4 text-sm font-extrabold text-white transition hover:bg-[#1c4c49]">
-                  {submitted ? 'Continue on WhatsApp' : 'Request service'} <Icon name="arrow" className="size-4" />
-                </button>
-                <p className="mt-4 text-center text-xs text-[#7a8683]">Submitting opens WhatsApp with your service details.</p>
-              </motion.form>
+              <motion.div {...fadeUp(0.1)}>
+                <BookingForm phone={phone} idPrefix="contact" />
+              </motion.div>
             </div>
           </section>
         </main>
 
-        <footer className="bg-[#0c2524] px-5 pb-28 pt-14 text-white sm:px-8 lg:px-12">
-          <div className="mx-auto flex max-w-[1320px] flex-col gap-8 md:flex-row md:items-end md:justify-between">
-            <div>
-              <div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-[#ff5c3e]"><Icon name="display" className="size-4" /></span><span className="font-display font-extrabold">TV EXPERTS</span></div>
-              <p className="mt-4 max-w-sm text-sm leading-6 text-white/45">Professional TV repair and service for all major brands, technologies and common faults.</p>
-            </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-bold text-white/65">
-              <a href="#services">Services</a><a href="#brands">All TV Brands</a><a href="#why-us">Why us</a><a href="#process">Process</a><a href="#book">Book service</a>
-            </div>
-            <p className="text-xs text-white/35">© {new Date().getFullYear()} TV Experts. All rights reserved.</p>
-          </div>
-        </footer>
+        <motion.div {...fadeUp(0.05)}>
+          <Footer
+            logoSrc={tvExpertsLogo}
+          logoAlt="TV Experts — Repair, Service, Solution"
+          description="Doorstep TV diagnosis and repair in L.B. Nagar and across Hyderabad for LED, LCD, Smart TV, OLED and QLED televisions."
+          email={email}
+          address={address}
+          addressHref={mapUrl}
+          copyright={`© ${new Date().getFullYear()} TV Experts, L.B. Nagar, Hyderabad. All Rights Reserved.`}
+          socialLinks={[
+            { icon: Phone, href: `tel:${phone}`, label: `Call ${displayPhone}` },
+            { icon: MessageCircle, href: whatsappUrl, label: 'WhatsApp TV Experts', external: true },
+            { icon: Mail, href: `mailto:${email}`, label: `Email ${email}` },
+            { icon: MapPin, href: mapUrl, label: 'L.B. Nagar Location Map', external: true },
+            { icon: CalendarCheck, href: '#book', label: 'Book Home Service' },
+          ]}
+          columns={[
+            {
+              title: 'REPAIRS',
+              links: [
+                { label: 'Screen & Display', href: '#services', onClick: () => handleSelectService('screen-display') },
+                { label: 'OLED & QLED Bonding', href: '#services', badge: 'Specialist', onClick: () => handleSelectService('oled-qled') },
+                { label: 'Backlight Repair', href: '#services', onClick: () => handleSelectService('backlight-repair') },
+                { label: 'Power Board Repair', href: '#services', onClick: () => handleSelectService('power-board') },
+                { label: 'Motherboard & T-Con', href: '#services', onClick: () => handleSelectService('motherboard-repair') },
+              ],
+            },
+            {
+              title: 'SETUP & AUDIO',
+              links: [
+                { label: 'Sound & Audio Repair', href: '#services', onClick: () => handleSelectService('audio-sound') },
+                { label: 'HDMI & Port Repair', href: '#services', onClick: () => handleSelectService('hdmi-port') },
+                { label: 'Smart TV & Wi-Fi', href: '#services', onClick: () => handleSelectService('wifi-network') },
+                { label: 'Smart TV Software', href: '#services', onClick: () => handleSelectService('smart-software') },
+                { label: 'Wall Mount & Install', href: '#services', badge: 'Doorstep', onClick: () => handleSelectService('wall-mount') },
+              ],
+            },
+            {
+              title: 'EXPLORE',
+              links: [
+                { label: 'Home', href: '#top' },
+                { label: 'What We Repair', href: '#services' },
+                { label: 'All TV Brands', href: '#brands' },
+                { label: 'Why TV Experts', href: '#why-us' },
+                { label: 'Service Process', href: '#process' },
+                { label: 'About Us', href: '#about' },
+              ],
+            },
+            {
+              title: 'SERVICE AREAS',
+              links: [
+                { label: 'L.B. Nagar & Alkapuri', href: waLink('Doorstep TV repair in L.B. Nagar'), badge: 'Hub', external: true },
+                { label: 'Dilsukhnagar & Kothapet', href: waLink('Doorstep TV repair in Dilsukhnagar & Kothapet'), external: true },
+                { label: 'Vanasthalipuram & Nagole', href: waLink('Doorstep TV repair in Vanasthalipuram & Nagole'), external: true },
+                { label: 'Uppal & Secunderabad', href: waLink('Doorstep TV repair in Uppal & Secunderabad'), external: true },
+                { label: 'Madhapur, Gachibowli & KPHB', href: waLink('Doorstep TV repair in Madhapur & KPHB'), external: true },
+              ],
+            },
+            {
+              title: 'CONTACT',
+              links: [
+                { label: `Call ${displayPhone}`, href: `tel:${phone}` },
+                { label: 'WhatsApp Support', href: whatsappUrl, badge: 'Fast', external: true },
+                { label: email, href: `mailto:${email}` },
+                { label: 'Book Home Visit', href: '#book' },
+                { label: 'Open Location Map', href: mapUrl, external: true },
+              ],
+            },
+          ]}
+            bottomLinks={[
+              { label: 'Diagnosis First', href: '#process' },
+              { label: 'Transparent Pricing', href: '#why-us' },
+              { label: 'Book Service', href: '#book' },
+            ]}
+          />
+        </motion.div>
 
         <a href={whatsappUrl} target="_blank" rel="noreferrer" className="fixed bottom-20 right-5 z-40 grid size-14 place-items-center rounded-full bg-[#25d366] text-white shadow-[0_12px_35px_rgba(37,211,102,.4)] transition hover:scale-110 md:bottom-6 md:right-6" aria-label="WhatsApp TV Experts">
           <Icon name="whatsapp" className="size-7" />

@@ -14,7 +14,8 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
-import { ArrowRight, CheckCircle2, ChevronDown, ChevronLeft, MessageCircle } from "lucide-react";
+import { ArrowRight, CalendarCheck, CheckCircle2, ChevronDown, ChevronLeft } from "lucide-react";
+import { BookingForm } from "@/components/ui/booking-form";
 import { cn } from "@/lib/utils";
 import audioSoundImg from "@/assets/services/audio-sound.jpg";
 import backlightRepairImg from "@/assets/services/backlight-repair.jpg";
@@ -277,7 +278,9 @@ export const TV_SERVICES: TVServiceItem[] = [
 
 export type TVServiceShelfProps = {
   services?: TVServiceItem[];
+  phone?: string;
   waLink: (service?: string) => string;
+  highlightedId?: string | null;
   className?: string;
   children?: ReactNode;
 };
@@ -310,7 +313,9 @@ function chunkItems<T>(items: T[], size: number): T[][] {
 
 export function TVServiceShelf({
   services = TV_SERVICES,
-  waLink,
+  phone = "+918309312270",
+  waLink: _waLink,
+  highlightedId,
   className,
   children,
 }: TVServiceShelfProps) {
@@ -332,7 +337,7 @@ export function TVServiceShelf({
   return (
     <div className={cn("relative w-full bg-white text-[#142b2b]", className)}>
       <LayoutGroup>
-        <div className="mx-auto w-full max-w-[1160px] pt-4 sm:pt-8">
+        <div className="w-full pt-4 sm:pt-8">
           {rows.map((row, r) => (
             <div
               key={`${perRow}-${r}`}
@@ -355,7 +360,10 @@ export function TVServiceShelf({
                         onClick={() => setOpenId(s.id)}
                         aria-label={`${s.name} — ${s.category}`}
                         transition={SPRING}
-                        className="group relative aspect-[3/4] w-full max-w-[170px] cursor-pointer overflow-hidden rounded-xl outline-none transition-transform duration-200 hover:-translate-y-1.5 focus-visible:ring-2 focus-visible:ring-[#102b2b]"
+                        className={cn(
+                          "group relative aspect-[3/4] w-full max-w-[170px] cursor-pointer overflow-hidden rounded-xl outline-none transition-transform duration-200 hover:-translate-y-1.5 focus-visible:ring-2 focus-visible:ring-[#102b2b]",
+                          highlightedId === s.id && "ring-3 ring-[#ff5c3e] ring-offset-4 bg-[#fff8f6] shadow-[0_12px_30px_rgba(255,92,62,0.22)]"
+                        )}
                       >
                         <img
                           src={s.image}
@@ -405,7 +413,7 @@ export function TVServiceShelf({
             <ServiceDetailModal
               key={open.id}
               s={open}
-              waLink={waLink}
+              phone={phone}
               onClose={() => setOpenId(null)}
             />
           )}
@@ -418,11 +426,11 @@ export function TVServiceShelf({
 
 function ServiceDetailModal({
   s,
-  waLink,
+  phone,
   onClose,
 }: {
   s: TVServiceItem;
-  waLink: (service?: string) => string;
+  phone: string;
   onClose: () => void;
 }) {
   const reduce = useReducedMotion();
@@ -431,8 +439,21 @@ function ServiceDetailModal({
   const scaleX = useTransform(tilt, (v) => 1 - Math.min(0.08, Math.abs(v) * 0.08));
   const [selectedOption, setSelectedOption] = useState(s.options[0]);
   const [section, setSection] = useState<string | null>("What we check");
+  const [bookingOpen, setBookingOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const drag = useRef<{ x: number; v: number; samples: { x: number; t: number }[] } | null>(null);
+
+  useEffect(() => {
+    if (!bookingOpen) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setBookingOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onEsc, true);
+    return () => window.removeEventListener("keydown", onEsc, true);
+  }, [bookingOpen]);
 
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true });
@@ -492,7 +513,7 @@ function ServiceDetailModal({
         exit={{ opacity: 0 }}
         transition={{ duration: 0.3 }}
       />
-      <div className="relative mx-auto grid min-h-full max-w-[1080px] grid-cols-1 items-center gap-8 px-5 pt-10 pb-16 md:grid-cols-[1.05fr_1fr] md:gap-14 md:py-12">
+      <div className="relative mx-auto grid min-h-full max-w-[1080px] grid-cols-1 items-center gap-8 px-4 pt-8 pb-24 sm:px-6 md:grid-cols-[1.05fr_1fr] md:gap-14 md:py-12">
         {/* Service photo moved from the shelf onto a studio pedestal */}
         <div
           className="relative flex flex-col items-center justify-center md:h-[calc(100dvh-7rem)]"
@@ -592,15 +613,14 @@ function ServiceDetailModal({
           </fieldset>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <a
-              href={waLink(`${s.name} (${selectedOption})`)}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#123332] px-6 text-[15px] font-bold text-white transition-[background-color,transform] duration-100 hover:bg-[#1c4c49] active:scale-[0.98] sm:flex-1"
+            <button
+              type="button"
+              onClick={() => setBookingOpen(true)}
+              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#ff5c3e] px-6 text-[15px] font-bold text-white shadow-sm transition-[background-color,transform] duration-100 hover:bg-[#e54e34] active:scale-[0.98] sm:flex-1"
             >
-              <MessageCircle className="size-4" />
-              Book on WhatsApp
-            </a>
+              <CalendarCheck className="size-4" />
+              Book Now
+            </button>
             <a
               href="#book"
               onClick={onClose}
@@ -662,6 +682,35 @@ function ServiceDetailModal({
           </div>
         </motion.div>
       </div>
+      <AnimatePresence>
+        {bookingOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setBookingOpen(false);
+            }}
+            className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-[#0c2524]/70 px-3 pt-6 pb-24 backdrop-blur-sm sm:items-center sm:p-6"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 16, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.22 }}
+              className="w-full max-w-2xl"
+            >
+              <BookingForm
+                phone={phone}
+                selectedService={`${s.name} (${selectedOption})`}
+                onClose={() => setBookingOpen(false)}
+                idPrefix={`service-${s.id}`}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

@@ -7,6 +7,7 @@ import promiseDiagnosis from './assets/promises/diagnosis.jpg'
 import promisePricing from './assets/promises/pricing.jpg'
 import promiseRepairFirst from './assets/promises/repair-first.jpg'
 import promiseTechnicians from './assets/promises/technicians.jpg'
+import tvExpertsLogo from './assets/tv-experts-logo.png'
 import { POPULAR_SEARCHES, SEARCH_CATALOG, searchServices } from './searchServices'
 
 const svg = (d: React.ReactNode, c = 'size-5') => (
@@ -21,13 +22,21 @@ const I = {
   grid: (c?: string) => svg(<><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></>, c),
   book: (c?: string) => svg(<><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4M16 3v4M4 10h16" /></>, c),
   close: (c?: string) => svg(<path d="M18 6 6 18M6 6l12 12" />, c),
+  pin: (c?: string) => svg(<><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z" /><circle cx="12" cy="11" r="2.2" /></>, c),
 }
 
 const repairs = [
-  ['📺', 'LED & LCD Repair'], ['🖥️', 'OLED & QLED Repair'], ['💡', 'Backlight Repair'],
-  ['🔌', 'Power Board Repair'], ['🔊', 'Sound & Audio'], ['📶', 'Smart TV & Wi-Fi'],
-]
-const extras = [['🛠️', 'Wall Mount & Install'], ['🔍', 'TV Inspection']]
+  ['📺', 'LED & LCD Repair', 'screen-display'],
+  ['🖥️', 'OLED & QLED Repair', 'oled-qled'],
+  ['💡', 'Backlight Repair', 'backlight-repair'],
+  ['🔌', 'Power Board Repair', 'power-board'],
+  ['🔊', 'Sound & Audio', 'audio-sound'],
+  ['📶', 'Smart TV & Wi-Fi', 'wifi-network'],
+] as const
+const extras = [
+  ['🛠️', 'Wall Mount & Install', 'wall-mount'],
+  ['🔍', 'TV Inspection', 'tv-inspection'],
+] as const
 const promises = [
   {
     img: promiseTechnicians,
@@ -57,20 +66,27 @@ const slides = [
   { headerBg: 'bg-[#7f2213]', bg: 'bg-[#7f2213]', scrim: 'from-[#6e1c10]/85 via-[#7f2213]/35 to-transparent', kicker: 'Repair before replacement', title: 'Fix it. Don’t\nreplace it.', img: slideRepair, pos: 'object-[65%_center]' },
 ]
 
-type Props = { phone: string; waLink: (service?: string) => string }
+type Props = {
+  phone: string
+  waLink: (service?: string) => string
+  onSelectService: (serviceId?: string) => void
+  activeNav?: 'Home' | 'Services' | 'Book'
+}
 
-function Tile({ emoji, label, href, delay = 0 }: { emoji: string; label: string; href: string; delay?: number }) {
+function Tile({ emoji, label, onClick, delay = 0 }: { emoji: string; label: string; onClick: () => void; delay?: number }) {
   return (
     <motion.a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
+      href="#services"
+      onClick={(e) => {
+        e.preventDefault()
+        onClick()
+      }}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -3 }}
       whileTap={{ scale: 0.97 }}
-      className="group flex flex-col items-center text-center"
+      className="group flex cursor-pointer flex-col items-center text-center"
     >
       <span className="grid aspect-[4/3] w-full place-items-center rounded-xl bg-gradient-to-b from-[#f1f1f1] to-white text-4xl transition group-hover:shadow-md md:text-5xl">{emoji}</span>
       <span className="mt-2 text-xs leading-tight text-[#2b2b2b] md:text-sm">{label}</span>
@@ -78,7 +94,7 @@ function Tile({ emoji, label, href, delay = 0 }: { emoji: string; label: string;
   )
 }
 
-export default function Home({ phone, waLink }: Props) {
+export default function Home({ phone, waLink, onSelectService, activeNav = 'Home' }: Props) {
   const [i, setI] = useState(0)
   const [q, setQ] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
@@ -177,60 +193,60 @@ export default function Home({ phone, waLink }: Props) {
             transition={{ duration: 0.18, ease: 'easeOut' }}
             className="absolute inset-x-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-[#eee] bg-white text-sm text-[#222] shadow-2xl"
           >
-          {!trimmed ? (
-            <div className="p-3.5">
-              <p className="mb-2.5 px-1 text-[11px] font-bold uppercase tracking-wider text-[#777]">Popular searches</p>
-              <div className="flex flex-wrap gap-2">
-                {POPULAR_SEARCHES.map((term) => (
-                  <button
-                    key={term}
-                    type="button"
-                    onClick={() => {
-                      setQ(term)
-                      setActiveIdx(-1)
-                      setSearchOpen(true)
-                    }}
-                    className="rounded-full border border-[#e5e5e5] bg-[#f8f8f8] px-3 py-1.5 text-xs font-medium text-[#222] transition hover:border-[#0e3b40] hover:bg-[#0e3b40] hover:text-white"
-                  >
-                    {term}
-                  </button>
-                ))}
+            {!trimmed ? (
+              <div className="p-3.5">
+                <p className="mb-2.5 px-1 text-[11px] font-bold uppercase tracking-wider text-[#777]">Popular searches</p>
+                <div className="flex flex-wrap gap-2">
+                  {POPULAR_SEARCHES.map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => {
+                        setQ(term)
+                        setActiveIdx(-1)
+                        setSearchOpen(true)
+                      }}
+                      className="rounded-full border border-[#e5e5e5] bg-[#f8f8f8] px-3 py-1.5 text-xs font-medium text-[#222] transition hover:border-[#0e3b40] hover:bg-[#0e3b40] hover:text-white"
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          ) : (
-            <div>
-              <p className="border-b border-[#f3f3f3] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#777]">
-                {hits.length > 0 ? 'Related services & suggestions' : `No exact match for “${trimmed}” — suggested help`}
-              </p>
-              {visibleHits.map((item, idx) => (
+            ) : (
+              <div>
+                <p className="border-b border-[#f3f3f3] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#777]">
+                  {hits.length > 0 ? 'Related services & suggestions' : `No exact match for “${trimmed}” — suggested help`}
+                </p>
+                {visibleHits.map((item, idx) => (
+                  <a
+                    key={item.title}
+                    href={resultHref(item.title)}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => setSearchOpen(false)}
+                    className={`flex items-center gap-3 px-4 py-3 transition ${idx === activeIdx ? 'bg-[#f2f6f6]' : 'hover:bg-[#f6f6f6]'}`}
+                  >
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#f3f5f5] text-lg">{item.emoji}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold text-[#111]">{item.title}</span>
+                      <span className="block truncate text-xs text-[#666]">{item.subtitle}</span>
+                    </span>
+                    {I.arrow('size-4 shrink-0 text-[#888]')}
+                  </a>
+                ))}
                 <a
-                  key={item.title}
-                  href={resultHref(item.title)}
+                  href={waLink(trimmed)}
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => setSearchOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-3 transition ${idx === activeIdx ? 'bg-[#f2f6f6]' : 'hover:bg-[#f6f6f6]'}`}
+                  className="flex items-center justify-between border-t border-[#f3f3f3] bg-[#fafafa] px-4 py-3 text-xs font-semibold text-[#e54e34] hover:bg-[#fff4f1]"
                 >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#f3f5f5] text-lg">{item.emoji}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-[#111]">{item.title}</span>
-                    <span className="block truncate text-xs text-[#666]">{item.subtitle}</span>
-                  </span>
-                  {I.arrow('size-4 shrink-0 text-[#888]')}
+                  <span>Ask directly on WhatsApp about “{trimmed}”</span>
+                  {I.arrow('size-4')}
                 </a>
-              ))}
-              <a
-                href={waLink(trimmed)}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => setSearchOpen(false)}
-                className="flex items-center justify-between border-t border-[#f3f3f3] bg-[#fafafa] px-4 py-3 text-xs font-semibold text-[#e54e34] hover:bg-[#fff4f1]"
-              >
-                <span>Ask directly on WhatsApp about “{trimmed}”</span>
-                {I.arrow('size-4')}
-              </a>
-            </div>
-          )}
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -240,15 +256,22 @@ export default function Home({ phone, waLink }: Props) {
   return (
     <div id="top" className="bg-white text-[#0f0f0f]">
       <header className={`sticky top-0 z-30 text-white transition-colors duration-700 md:border-b md:border-[#eee] md:bg-white md:text-[#0f0f0f] ${slides[i].headerBg}`}>
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-3 gap-y-3 px-4 pb-3.5 pt-3 sm:gap-x-6 md:flex-nowrap md:py-4">
-          <a href="#top" className="hidden items-center gap-2 md:flex">
-            <span className="grid size-9 place-items-center rounded-lg bg-[#0f0f0f] text-xs font-extrabold text-white">TV</span>
-            <span className="text-lg font-semibold leading-[1.05]">TV<br />Experts</span>
+        <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-3 px-4 pb-3.5 pt-3 sm:gap-x-6 sm:px-6 md:flex-nowrap md:px-8 md:py-4 lg:px-10">
+          <a
+            href="#top"
+            className="mr-auto flex shrink-0 items-center rounded-xl bg-white/95 px-2.5 py-1.5 shadow-sm md:mr-0 md:rounded-none md:bg-transparent md:p-0 md:shadow-none"
+          >
+            <img
+              src={tvExpertsLogo}
+              alt="TV Experts — Repair, Service, Solution"
+              className="h-7 w-auto object-contain sm:h-8 md:h-9 lg:h-10"
+            />
           </a>
-          <div className="mr-auto md:mr-0">
-            <p className="font-display text-sm font-bold leading-tight md:text-base">L.B.Nagar, Hyderabad</p>
+          <div className="hidden shrink-0 items-center gap-1.5 md:flex">
+            {I.pin('size-4 shrink-0 text-[#ff5c3e]')}
+            <p className="font-display text-sm font-bold leading-tight text-[#142b2b] md:text-base">L.B.Nagar, Hyderabad</p>
           </div>
-          <div className="order-last w-full md:order-none md:mx-auto md:max-w-xl">{search}</div>
+          <div className="order-last w-full md:order-none md:mx-auto md:max-w-2xl md:flex-1">{search}</div>
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <a href={`tel:${phone}`} aria-label="Call TV Experts" className="grid size-9 place-items-center rounded-full bg-white text-[#0f0f0f] transition hover:bg-[#f5f5f5] sm:size-10 md:border md:border-[#e3e3e3]">{I.call('size-4 sm:size-5')}</a>
             <a href="#book" className="inline-flex h-9 items-center rounded-full bg-[#ff5c3e] px-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#e54e34] sm:h-10 sm:px-4 md:px-5 md:text-sm">Book Now</a>
@@ -256,28 +279,28 @@ export default function Home({ phone, waLink }: Props) {
         </div>
       </header>
 
-      <section className="mx-auto grid max-w-[1240px] grid-cols-1 gap-6 px-4 pb-10 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-10 md:gap-y-8 md:pt-6">
+      <section className="grid w-full grid-cols-1 gap-6 px-4 pb-10 sm:px-6 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 md:gap-y-7 md:px-8 md:pt-6 lg:px-10">
         {/* Banner carousel */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="order-first -mx-4 min-w-0 md:order-none md:col-start-1 md:row-start-1 md:mx-0"
+          className="order-first -mx-4 min-w-0 sm:mx-0 md:order-none md:col-start-1 md:row-start-1"
         >
-          <div className="relative overflow-hidden bg-[#0b1f1f] md:rounded-2xl">
+          <div className="relative overflow-hidden bg-[#0b1f1f] sm:rounded-2xl">
             <div className="flex transition-transform duration-700 ease-out" style={{ transform: `translateX(-${i * 100}%)` }}>
               {slides.map((s, idx) => (
-                <div key={s.kicker} className={`relative flex h-56 w-full shrink-0 items-center overflow-hidden p-6 text-white md:h-60 md:p-8 ${s.bg}`}>
+                <div key={s.kicker} className={`relative flex h-56 w-full shrink-0 items-center overflow-hidden p-6 text-white sm:h-64 md:h-72 md:p-8 lg:h-80 ${s.bg}`}>
                   <img
                     src={s.img}
                     alt=""
                     className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[4000ms] ease-out ${s.pos} ${idx === i ? 'scale-105' : 'scale-100'}`}
                   />
                   <div className={`absolute inset-0 bg-gradient-to-r ${s.scrim}`} />
-                  <div className="relative max-w-[65%]">
-                    <p className="text-lg font-bold md:text-2xl">{s.kicker}</p>
-                    <p className="mt-1 whitespace-pre-line font-display text-2xl font-extrabold leading-tight md:text-3xl">{s.title}</p>
-                    <a href="#book" className="mt-4 inline-flex items-center gap-2 font-bold md:text-lg">Book now {I.arrow('size-5')}</a>
+                  <div className="relative max-w-[85%] sm:max-w-[75%] md:max-w-[70%]">
+                    <p className="text-base font-bold sm:text-lg md:text-2xl">{s.kicker}</p>
+                    <p className="mt-1 whitespace-pre-line font-display text-xl font-extrabold leading-tight sm:text-2xl md:text-3xl">{s.title}</p>
+                    <a href="#book" className="mt-4 inline-flex items-center gap-2 text-sm font-bold sm:text-base md:text-lg">Book now {I.arrow('size-5')}</a>
                   </div>
                 </div>
               ))}
@@ -299,11 +322,11 @@ export default function Home({ phone, waLink }: Props) {
         >
           <p className="mb-4 text-base font-semibold md:text-lg">What are you looking for?</p>
           <div className="grid grid-cols-3 gap-x-3 gap-y-5">
-            {repairs.map(([e, l], idx) => <Tile key={l} emoji={e} label={l} href={waLink(l)} delay={0.04 * idx} />)}
+            {repairs.map(([e, l, id], idx) => <Tile key={l} emoji={e} label={l} onClick={() => onSelectService(id)} delay={0.04 * idx} />)}
           </div>
           <p className="mb-4 mt-7 text-base font-semibold md:text-lg">Installation & more</p>
           <div className="grid grid-cols-3 gap-x-3 gap-y-5">
-            {extras.map(([e, l], idx) => <Tile key={l} emoji={e} label={l} href={waLink(l)} delay={0.24 + 0.04 * idx} />)}
+            {extras.map(([e, l, id], idx) => <Tile key={l} emoji={e} label={l} onClick={() => onSelectService(id)} delay={0.24 + 0.04 * idx} />)}
           </div>
         </motion.div>
 
@@ -316,7 +339,7 @@ export default function Home({ phone, waLink }: Props) {
           className="border-t border-[#eee] pt-8 md:col-start-1 md:row-start-2 md:self-start md:pt-7"
         >
           <h2 className="text-center font-display text-2xl font-extrabold tracking-tight text-[#12263f] md:text-[26px]">Our promises</h2>
-          <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-7 sm:gap-x-8">
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 sm:gap-x-5 md:grid-cols-2 lg:grid-cols-4 lg:gap-x-5">
             {promises.map((p, idx) => (
               <motion.div
                 key={p.label}
@@ -327,7 +350,7 @@ export default function Home({ phone, waLink }: Props) {
                 whileHover={{ y: -4 }}
                 className="group flex flex-col items-center text-center"
               >
-                <div className="size-28 rounded-full border-2 border-[#b9c8dc] bg-white p-1 shadow-[0_6px_18px_rgba(18,38,63,0.08)] transition duration-300 group-hover:border-[#8fa8c8] group-hover:shadow-[0_10px_24px_rgba(18,38,63,0.13)] sm:size-32">
+                <div className="size-24 rounded-full border-2 border-[#b9c8dc] bg-white p-1 shadow-[0_6px_18px_rgba(18,38,63,0.08)] transition duration-300 group-hover:border-[#8fa8c8] group-hover:shadow-[0_10px_24px_rgba(18,38,63,0.13)] sm:size-28 md:size-24 xl:size-28">
                   <img
                     src={p.img}
                     alt={p.alt}
@@ -344,12 +367,27 @@ export default function Home({ phone, waLink }: Props) {
         </motion.div>
       </section>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-[#eee] bg-white py-2 text-[11px] text-[#777] md:inset-x-auto md:bottom-4 md:left-1/2 md:w-[560px] md:-translate-x-1/2 md:rounded-2xl md:border md:shadow-xl">
-        {[['Home', '#top', I.home], ['Services', '#services', I.grid], ['Book', '#book', I.book], ['Call', `tel:${phone}`, I.call]].map(([l, h, ic], n) => (
-          <a key={l as string} href={h as string} className={`flex flex-col items-center gap-1 py-1 ${n === 0 ? 'font-bold text-[#0f0f0f]' : ''}`}>
-            {(ic as (c?: string) => React.ReactNode)('size-5')}{l as string}
-          </a>
-        ))}
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-[#eee] bg-white/95 py-2 text-[11px] text-[#777] backdrop-blur-md md:inset-x-auto md:bottom-4 md:left-1/2 md:w-[560px] md:-translate-x-1/2 md:rounded-2xl md:border md:shadow-xl">
+        {[['Home', '#top', I.home], ['Services', '#services', I.grid], ['Book', '#book', I.book], ['Call', `tel:${phone}`, I.call]].map(([l, h, ic]) => {
+          const isActive = activeNav === l
+          return (
+            <a
+              key={l as string}
+              href={h as string}
+              onClick={l === 'Services' ? (e) => { e.preventDefault(); onSelectService() } : undefined}
+              className={`relative flex flex-col items-center gap-1 py-1 transition-colors duration-200 ${isActive ? 'font-bold text-[#0f0f0f]' : 'hover:text-[#0f0f0f]'}`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="bottom-nav-pill"
+                  transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                  className="absolute -top-2 h-0.5 w-8 rounded-full bg-[#ff5c3e]"
+                />
+              )}
+              {(ic as (c?: string) => React.ReactNode)('size-5')}{l as string}
+            </a>
+          )
+        })}
       </nav>
     </div>
   )
