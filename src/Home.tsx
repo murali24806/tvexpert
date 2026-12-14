@@ -256,26 +256,28 @@ export default function Home({ phone, waLink, onSelectService, activeNav = 'Home
   return (
     <div id="top" className="bg-white text-[#0f0f0f]">
       <header className={`sticky top-0 z-30 text-white transition-colors duration-700 md:border-b md:border-[#eee] md:bg-white md:text-[#0f0f0f] ${slides[i].headerBg}`}>
-        <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-3 px-4 pb-3.5 pt-3 sm:gap-x-6 sm:px-6 md:flex-nowrap md:px-8 md:py-4 lg:px-10">
-          <a
-            href="#top"
-            className="mr-auto flex shrink-0 items-center rounded-xl bg-white/95 px-2.5 py-1.5 shadow-sm md:mr-0 md:rounded-none md:bg-transparent md:p-0 md:shadow-none"
-          >
-            <img
-              src={tvExpertsLogo}
-              alt="TV Experts — Repair, Service, Solution"
-              className="h-7 w-auto object-contain sm:h-8 md:h-9 lg:h-10"
-            />
-          </a>
-          <div className="hidden shrink-0 items-center gap-1.5 md:flex">
-            {I.pin('size-4 shrink-0 text-[#ff5c3e]')}
-            <p className="font-display text-sm font-bold leading-tight text-[#142b2b] md:text-base">L.B.Nagar, Hyderabad</p>
+        <div className="flex w-full flex-col gap-2.5 px-3 pb-3 pt-2.5 sm:px-6 md:flex-row md:items-center md:gap-6 md:px-8 md:py-4 lg:px-10">
+          <div className="flex w-full items-center justify-between gap-2 md:contents">
+            <a
+              href="#top"
+              className="flex min-w-0 shrink items-center rounded-lg bg-white/95 px-2 py-1 shadow-sm md:order-1 md:shrink-0 md:rounded-none md:bg-transparent md:p-0 md:shadow-none"
+            >
+              <img
+                src={tvExpertsLogo}
+                alt="TV Experts — Repair, Service, Solution"
+                className="h-5 w-auto max-w-[165px] object-contain sm:h-7 sm:max-w-none md:h-9 lg:h-10"
+              />
+            </a>
+            <div className="hidden shrink-0 items-center gap-1.5 md:order-2 md:flex">
+              {I.pin('size-4 shrink-0 text-[#ff5c3e]')}
+              <p className="font-display text-sm font-bold leading-tight text-[#142b2b] md:text-base">L.B.Nagar, Hyderabad</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5 md:order-4">
+              <a href={`tel:${phone}`} aria-label="Call TV Experts" className="grid size-8 place-items-center rounded-full bg-white text-[#0f0f0f] transition hover:bg-[#f5f5f5] sm:size-10 md:border md:border-[#e3e3e3]">{I.call('size-4 sm:size-5')}</a>
+              <a href="#book" className="inline-flex h-8 items-center whitespace-nowrap rounded-full bg-[#ff5c3e] px-3 text-[11px] font-bold text-white shadow-sm transition hover:bg-[#e54e34] sm:h-10 sm:px-4 sm:text-xs md:px-5 md:text-sm">Book Now</a>
+            </div>
           </div>
-          <div className="order-last w-full md:order-none md:mx-auto md:max-w-2xl md:flex-1">{search}</div>
-          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-            <a href={`tel:${phone}`} aria-label="Call TV Experts" className="grid size-9 place-items-center rounded-full bg-white text-[#0f0f0f] transition hover:bg-[#f5f5f5] sm:size-10 md:border md:border-[#e3e3e3]">{I.call('size-4 sm:size-5')}</a>
-            <a href="#book" className="inline-flex h-9 items-center rounded-full bg-[#ff5c3e] px-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#e54e34] sm:h-10 sm:px-4 md:px-5 md:text-sm">Book Now</a>
-          </div>
+          <div className="w-full md:order-3 md:mx-auto md:max-w-2xl md:flex-1">{search}</div>
         </div>
       </header>
 
