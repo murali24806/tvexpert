@@ -200,11 +200,21 @@ function normalizePath(pathname: string) {
 }
 
 function applyRouteSeo(path: string) {
-  const meta = ROUTE_META[normalizePath(path)] ?? ROUTE_META['/']
+  const clean = normalizePath(path)
+  const meta = ROUTE_META[clean] ?? ROUTE_META['/']
+  const canonicalUrl = `https://www.tvexperts.co.in${clean === '/' ? '/' : clean}`
   document.title = meta.title
   const descEl = document.querySelector('meta[name="description"]')
   if (descEl) {
     descEl.setAttribute('content', meta.description)
+  }
+  const canonicalEl = document.querySelector('link[rel="canonical"]')
+  if (canonicalEl) {
+    canonicalEl.setAttribute('href', canonicalUrl)
+  }
+  const ogUrlEl = document.querySelector('meta[property="og:url"]')
+  if (ogUrlEl) {
+    ogUrlEl.setAttribute('content', canonicalUrl)
   }
 }
 
