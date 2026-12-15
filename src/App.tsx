@@ -155,6 +155,59 @@ const waLink = (service?: string) =>
     ? `https://wa.me/${phone.replace('+', '')}?text=${encodeURIComponent(`Hello TV Experts, I need help with: ${service}. My TV brand is ______.`)}`
     : whatsappUrl
 
+type RouteConfig = {
+  sectionId: string
+  title: string
+  description: string
+}
+
+const ROUTE_META: Record<string, RouteConfig> = {
+  '/': {
+    sectionId: 'top',
+    title: 'TV Experts – TV Repair in L.B. Nagar & Hyderabad | All Brands',
+    description:
+      'TV Experts offers doorstep TV repair in L.B. Nagar & across Hyderabad for LED, LCD, Smart, OLED & QLED TVs. Motherboard, screen, backlight, power board, HDMI, software, audio, Wi-Fi, T-Con & panel-bonding services. Call 8309312270.',
+  },
+  '/services': {
+    sectionId: 'services',
+    title: 'TV Repair Services | LED, OLED, QLED & Motherboard | TV Experts Hyderabad',
+    description:
+      'Explore 12 TV repair services from TV Experts in L.B. Nagar & Hyderabad: screen & display, OLED & QLED bonding, backlight, T-Con, motherboard, power board, HDMI, audio, Wi-Fi, software, wall mount & inspection.',
+  },
+  '/brands': {
+    sectionId: 'brands',
+    title: 'All Major TV Brands Repair in Hyderabad | TV Experts L.B. Nagar',
+    description:
+      'Doorstep TV repair for Samsung, LG, Sony, TCL, Hisense, Panasonic, Philips, Mi, OnePlus, Vu, Toshiba, Haier, Realme, Kodak & BPL televisions in L.B. Nagar & Hyderabad.',
+  },
+  '/about': {
+    sectionId: 'about',
+    title: 'About Us | TV Experts – TV Repair in L.B. Nagar, Hyderabad',
+    description:
+      'Learn about TV Experts Hyderabad — experienced technicians providing diagnosis-first, repair-first television service across L.B. Nagar and Hyderabad.',
+  },
+  '/contact': {
+    sectionId: 'book',
+    title: 'Contact Us & Book Doorstep TV Repair | TV Experts L.B. Nagar',
+    description:
+      'Book doorstep TV repair in L.B. Nagar & Hyderabad. Call or WhatsApp 8309312270, email tvexperts.hyd@gmail.com, or share your live GPS location.',
+  },
+}
+
+function normalizePath(pathname: string) {
+  const clean = pathname.replace(/\/+$/, '') || '/'
+  return clean in ROUTE_META ? clean : '/'
+}
+
+function applyRouteSeo(path: string) {
+  const meta = ROUTE_META[normalizePath(path)] ?? ROUTE_META['/']
+  document.title = meta.title
+  const descEl = document.querySelector('meta[name="description"]')
+  if (descEl) {
+    descEl.setAttribute('content', meta.description)
+  }
+}
+
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 28, scale: 0.985 },
   whileInView: { opacity: 1, y: 0, scale: 1 },
@@ -211,22 +264,59 @@ function App() {
   }, [])
 
   useEffect(() => {
-    const onAnchorClick = (e: MouseEvent) => {
-      const anchor = (e.target as HTMLElement | null)?.closest('a[href^="#"]') as HTMLAnchorElement | null
-      if (!anchor || e.defaultPrevented) return
-      const hash = anchor.getAttribute('href')
-      if (!hash || hash === '#') return
-      const targetId = hash.slice(1)
-      if (!document.getElementById(targetId)) return
-      e.preventDefault()
-      smoothScrollToId(targetId, 1050)
+    const initialPath = normalizePath(window.location.pathname)
+    applyRouteSeo(initialPath)
+    if (initialPath !== '/') {
+      const targetId = ROUTE_META[initialPath].sectionId
+      requestAnimationFrame(() => smoothScrollToId(targetId, 750))
     }
-    document.addEventListener('click', onAnchorClick)
-    return () => document.removeEventListener('click', onAnchorClick)
+
+    const onPopState = () => {
+      const path = normalizePath(window.location.pathname)
+      applyRouteSeo(path)
+      smoothScrollToId(ROUTE_META[path].sectionId, 950)
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  useEffect(() => {
+    const onLinkClick = (e: MouseEvent) => {
+      const anchor = (e.target as HTMLElement | null)?.closest('a[href]') as HTMLAnchorElement | null
+      if (!anchor || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const href = anchor.getAttribute('href')
+      if (!href) return
+
+      if (href.startsWith('#')) {
+        if (href === '#') return
+        const targetId = href.slice(1)
+        if (!document.getElementById(targetId)) return
+        e.preventDefault()
+        smoothScrollToId(targetId, 1050)
+        return
+      }
+
+      if (href.startsWith('/')) {
+        const path = normalizePath(href)
+        if (!(path in ROUTE_META)) return
+        e.preventDefault()
+        if (window.location.pathname !== path) {
+          window.history.pushState(null, '', path)
+        }
+        applyRouteSeo(path)
+        smoothScrollToId(ROUTE_META[path].sectionId, 1050)
+      }
+    }
+    document.addEventListener('click', onLinkClick)
+    return () => document.removeEventListener('click', onLinkClick)
   }, [])
 
   function handleSelectService(serviceId?: string) {
     setHighlightedService(serviceId ?? null)
+    if (window.location.pathname !== '/services') {
+      window.history.pushState(null, '', '/services')
+    }
+    applyRouteSeo('/services')
     smoothScrollToId('services', 1350)
   }
 
@@ -621,12 +711,12 @@ function App() {
             {
               title: 'EXPLORE',
               links: [
-                { label: 'Home', href: '#top' },
-                { label: 'What We Repair', href: '#services' },
-                { label: 'All TV Brands', href: '#brands' },
+                { label: 'Home', href: '/' },
+                { label: 'TV Repair Services', href: '/services' },
+                { label: 'All TV Brands', href: '/brands' },
+                { label: 'About Us', href: '/about' },
                 { label: 'Why TV Experts', href: '#why-us' },
                 { label: 'Service Process', href: '#process' },
-                { label: 'About Us', href: '#about' },
               ],
             },
             {
@@ -642,18 +732,18 @@ function App() {
             {
               title: 'CONTACT',
               links: [
+                { label: 'Contact Us', href: '/contact', badge: 'Book' },
                 { label: `Call ${displayPhone}`, href: `tel:${phone}` },
                 { label: 'WhatsApp Support', href: whatsappUrl, badge: 'Fast', external: true },
                 { label: email, href: `mailto:${email}` },
-                { label: 'Book Home Visit', href: '#book' },
                 { label: 'Open Location Map', href: mapUrl, external: true },
               ],
             },
           ]}
             bottomLinks={[
-              { label: 'Diagnosis First', href: '#process' },
-              { label: 'Transparent Pricing', href: '#why-us' },
-              { label: 'Book Service', href: '#book' },
+              { label: 'Services', href: '/services' },
+              { label: 'About Us', href: '/about' },
+              { label: 'Contact Us', href: '/contact' },
             ]}
           />
         </motion.div>

@@ -54,7 +54,7 @@ export const Footer: FC<FooterProps> = ({
         <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
           {/* Logo + Description + Address + Quick Contact Links */}
           <div className="flex flex-col gap-4 lg:w-[28%]">
-            <a href="#top" className="inline-flex w-fit items-center">
+            <a href="/" className="inline-flex w-fit items-center">
               <img
                 src={logoSrc}
                 alt={logoAlt}

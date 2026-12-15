@@ -259,7 +259,7 @@ export default function Home({ phone, waLink, onSelectService, activeNav = 'Home
         <div className="flex w-full flex-col gap-2.5 px-3 pb-3 pt-2.5 sm:px-6 md:flex-row md:items-center md:gap-6 md:px-8 md:py-4 lg:px-10">
           <div className="flex w-full items-center justify-between gap-2 md:contents">
             <a
-              href="#top"
+              href="/"
               className="flex min-w-0 shrink items-center rounded-lg bg-white/95 px-2 py-1 shadow-sm md:order-1 md:shrink-0 md:rounded-none md:bg-transparent md:p-0 md:shadow-none"
             >
               <img
@@ -274,7 +274,7 @@ export default function Home({ phone, waLink, onSelectService, activeNav = 'Home
             </div>
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5 md:order-4">
               <a href={`tel:${phone}`} aria-label="Call TV Experts" className="grid size-8 place-items-center rounded-full bg-white text-[#0f0f0f] transition hover:bg-[#f5f5f5] sm:size-10 md:border md:border-[#e3e3e3]">{I.call('size-4 sm:size-5')}</a>
-              <a href="#book" className="inline-flex h-8 items-center whitespace-nowrap rounded-full bg-[#ff5c3e] px-3 text-[11px] font-bold text-white shadow-sm transition hover:bg-[#e54e34] sm:h-10 sm:px-4 sm:text-xs md:px-5 md:text-sm">Book Now</a>
+              <a href="/contact" className="inline-flex h-8 items-center whitespace-nowrap rounded-full bg-[#ff5c3e] px-3 text-[11px] font-bold text-white shadow-sm transition hover:bg-[#e54e34] sm:h-10 sm:px-4 sm:text-xs md:px-5 md:text-sm">Book Now</a>
             </div>
           </div>
           <div className="w-full md:order-3 md:mx-auto md:max-w-2xl md:flex-1">{search}</div>
@@ -303,7 +303,7 @@ export default function Home({ phone, waLink, onSelectService, activeNav = 'Home
                   <div className="relative max-w-[85%] sm:max-w-[75%] md:max-w-[70%]">
                     <p className="text-base font-bold sm:text-lg md:text-2xl">{s.kicker}</p>
                     <p className="mt-1 whitespace-pre-line font-display text-xl font-extrabold leading-tight sm:text-2xl md:text-3xl">{s.title}</p>
-                    <a href="#book" className="mt-4 inline-flex items-center gap-2 text-sm font-bold sm:text-base md:text-lg">Book now {I.arrow('size-5')}</a>
+                    <a href="/contact" className="mt-4 inline-flex items-center gap-2 text-sm font-bold sm:text-base md:text-lg">Book now {I.arrow('size-5')}</a>
                   </div>
                 </div>
               ))}
@@ -371,7 +371,7 @@ export default function Home({ phone, waLink, onSelectService, activeNav = 'Home
       </section>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-[#eee] bg-white/95 py-2 text-[11px] text-[#777] backdrop-blur-md md:inset-x-auto md:bottom-4 md:left-1/2 md:w-[560px] md:-translate-x-1/2 md:rounded-2xl md:border md:shadow-xl">
-        {[['Home', '#top', I.home], ['Services', '#services', I.grid], ['Book', '#book', I.book], ['Call', `tel:${phone}`, I.call]].map(([l, h, ic]) => {
+        {[['Home', '/', I.home], ['Services', '/services', I.grid], ['Book', '/contact', I.book], ['Call', `tel:${phone}`, I.call]].map(([l, h, ic]) => {
           const isActive = activeNav === l
           return (
             <a
