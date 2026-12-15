@@ -282,7 +282,7 @@ export default function Home({ phone, waLink, onSelectService, activeNav = 'Home
       </header>
 
       <section className="grid w-full grid-cols-1 gap-6 px-4 pb-10 sm:px-6 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 md:gap-y-7 md:px-8 md:pt-6 lg:px-10">
-        <h1 className="sr-only">TV Repair &amp; Service for All Brands — TV Experts Hyderabad</h1>
+        <h1 className="sr-only">TV Experts Hyderabad – TV Repair &amp; Service for All Brands in L.B. Nagar &amp; Hyderabad</h1>
         {/* Banner carousel */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
