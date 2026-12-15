@@ -32,7 +32,7 @@ export interface FooterProps {
   socialLinks: SocialLink[]
   bottomLinks?: FooterLink[]
   copyright?: string
-  poweredBy?: string
+  poweredBy?: string | { label: string; href: string }[]
 }
 
 export const Footer: FC<FooterProps> = ({
@@ -140,7 +140,24 @@ export const Footer: FC<FooterProps> = ({
             {poweredBy && (
               <p className="text-[#4d5e5d]">
                 <span className="hidden sm:inline" aria-hidden="true">· </span>
-                Powered by <span className="font-bold text-[#142b2b]">{poweredBy}</span>
+                Powered by{' '}
+                {typeof poweredBy === 'string' ? (
+                  <span className="font-bold text-[#142b2b]">{poweredBy}</span>
+                ) : (
+                  poweredBy.map((item, idx) => (
+                    <span key={item.label}>
+                      {idx > 0 && ' & '}
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-[#142b2b] underline-offset-2 transition hover:text-[#ff5c3e] hover:underline"
+                      >
+                        {item.label}
+                      </a>
+                    </span>
+                  ))
+                )}
               </p>
             )}
           </div>
