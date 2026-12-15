@@ -32,6 +32,7 @@ export interface FooterProps {
   socialLinks: SocialLink[]
   bottomLinks?: FooterLink[]
   copyright?: string
+  poweredBy?: string
 }
 
 export const Footer: FC<FooterProps> = ({
@@ -45,6 +46,7 @@ export const Footer: FC<FooterProps> = ({
   socialLinks,
   bottomLinks = [],
   copyright = `© ${new Date().getFullYear()} TV Experts. All Rights Reserved.`,
+  poweredBy,
 }) => {
   return (
     <footer className="w-full border-t border-[#e5e9e7] bg-white text-[#142b2b]">
@@ -132,8 +134,16 @@ export const Footer: FC<FooterProps> = ({
         </div>
 
         {/* Bottom */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#e5e9e7] pt-6 text-xs text-[#647271] md:flex-row">
-          <p>{copyright}</p>
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#e5e9e7] pt-6 text-center text-xs text-[#647271] md:flex-row md:text-left">
+          <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:flex-wrap sm:gap-x-3 md:items-center">
+            <p>{copyright}</p>
+            {poweredBy && (
+              <p className="text-[#4d5e5d]">
+                <span className="hidden sm:inline" aria-hidden="true">· </span>
+                Powered by <span className="font-bold text-[#142b2b]">{poweredBy}</span>
+              </p>
+            )}
+          </div>
           {bottomLinks.length > 0 && (
             <div className="flex flex-wrap items-center justify-center gap-5 font-semibold">
               {bottomLinks.map(({ label, href, external }) => (

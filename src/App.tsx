@@ -586,6 +586,7 @@ function App() {
           address={address}
           addressHref={mapUrl}
           copyright={`© ${new Date().getFullYear()} TV Experts, L.B. Nagar, Hyderabad. All Rights Reserved.`}
+          poweredBy="Nine Media & XyvorA"
           socialLinks={[
             { icon: Phone, href: `tel:${phone}`, label: `Call ${displayPhone}` },
             { icon: MessageCircle, href: whatsappUrl, label: 'WhatsApp TV Experts', external: true },
