@@ -310,10 +310,10 @@ function App() {
         const path = normalizePath(href)
         if (!(path in ROUTE_META)) return
         e.preventDefault()
+        applyRouteSeo(path)
         if (window.location.pathname !== path) {
           window.history.pushState(null, '', path)
         }
-        applyRouteSeo(path)
         smoothScrollToId(ROUTE_META[path].sectionId, 1050)
       }
     }
@@ -323,10 +323,10 @@ function App() {
 
   function handleSelectService(serviceId?: string) {
     setHighlightedService(serviceId ?? null)
+    applyRouteSeo('/services')
     if (window.location.pathname !== '/services') {
       window.history.pushState(null, '', '/services')
     }
-    applyRouteSeo('/services')
     smoothScrollToId('services', 1350)
   }
 
